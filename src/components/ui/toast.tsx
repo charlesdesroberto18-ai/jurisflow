@@ -21,6 +21,7 @@ const NOTICES: Record<string, string> = {
   "processo-criado": "Processo cadastrado.",
   "processo-salvo": "Alterações salvas.",
   "processo-excluido": "Processo excluído.",
+  "contrato-excluido": "Contrato excluído.",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {

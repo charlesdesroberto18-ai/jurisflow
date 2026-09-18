@@ -20,7 +20,7 @@ type Props = {
   clients: ClientOption[];
   processes: ProcessOption[];
   contracts: ContractOption[];
-  defaults?: { clientId?: string; processId?: string; contractId?: string };
+  defaults?: { clientId?: string; processId?: string; contractId?: string; category?: string };
   /** Esconde vínculos redundantes (ex.: o cliente, dentro da página do cliente). */
   hide?: { client?: boolean; process?: boolean };
   emptyTitle?: string;

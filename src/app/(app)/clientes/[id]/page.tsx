@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowLeft, FileSignature, MessageCircle, MessagesSquare, Pencil, Plus, Scale, Wallet } from "lucide-react";
+import { ArrowLeft, MessageCircle, MessagesSquare, Pencil, Plus, Scale } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -13,24 +13,20 @@ import { DocumentList } from "@/components/documents/document-list";
 import { requireSession } from "@/lib/auth";
 import { getClient, getClientRelations, listClientOptions } from "@/lib/data/clients";
 import { listContractOptions, listDocuments } from "@/lib/data/documents";
+import { listContracts, listTransactions } from "@/lib/data/finance";
+import { ContractList } from "@/components/finance/contract-list";
+import { TransactionList } from "@/components/finance/transaction-list";
 import { listProcessOptions } from "@/lib/data/schedule";
 import {
   channelLabel,
   clientStatusLabel,
   clientStatusTone,
   clientTypeLabel,
-  contractStatusLabel,
-  contractStatusTone,
   processStatusLabel,
   processStatusTone,
   todayInBrazil,
-  transactionKindLabel,
-  transactionSituation,
   type Channel,
-  type ContractStatus,
   type ProcessStatus,
-  type TransactionKind,
-  type TransactionStatus,
 } from "@/lib/domain";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { DeleteButton } from "@/components/forms/delete-button";
@@ -64,11 +60,16 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
   const tab: Tab = TABS.includes(aba as Tab) ? (aba as Tab) : "dados";
 
   const [client, rel, session] = await Promise.all([getClient(id), getClientRelations(id), requireSession()]);
-  // Listas completas só quando a aba de documentos está aberta.
-  const [documents, clientOptions, processOptions, contractOptions] =
-    tab === "documentos"
-      ? await Promise.all([listDocuments({ clientId: id }), listClientOptions(), listProcessOptions(), listContractOptions()])
-      : [[], [], [], []];
+  // Listas completas e opções de formulário só para as abas que precisam delas.
+  const needsOptions = tab === "documentos" || tab === "contratos" || tab === "financeiro";
+  const [documents, contracts, transactions, clientOptions, processOptions, contractOptions] = await Promise.all([
+    tab === "documentos" ? listDocuments({ clientId: id }) : [],
+    tab === "contratos" ? listContracts({ clientId: id }) : [],
+    tab === "financeiro" ? listTransactions({ period: "tudo", clientId: id }) : [],
+    needsOptions ? listClientOptions() : [],
+    needsOptions ? listProcessOptions() : [],
+    needsOptions ? listContractOptions() : [],
+  ]);
   const base = `/clientes/${client.id}`;
   const today = todayInBrazil();
 
@@ -233,37 +234,14 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
 
         {tab === "contratos" && (
           <Card>
-            {rel.contracts.length === 0 ? (
-              <>
-                <EmptyState icon={FileSignature} title="Nenhum contrato deste cliente" />
-                <ComingSoon module="Contratos" phase={7} />
-              </>
-            ) : (
-              <Table>
-                <THead>
-                  <tr>
-                    <TH>Contrato</TH>
-                    <TH>Vigência</TH>
-                    <TH className="text-right">Valor</TH>
-                    <TH>Status</TH>
-                  </tr>
-                </THead>
-                <TBody>
-                  {rel.contracts.map((k) => (
-                    <TR key={k.id}>
-                      <TD className="font-medium">{k.type}</TD>
-                      <TD className="tabular whitespace-nowrap text-ink-2">
-                        {formatDate(k.start_date)} – {k.end_date ? formatDate(k.end_date) : "sem prazo"}
-                      </TD>
-                      <TD className="tabular text-right whitespace-nowrap">{formatCurrency(k.amount == null ? null : Number(k.amount))}</TD>
-                      <TD>
-                        <Badge tone={contractStatusTone[k.status as ContractStatus]}>{contractStatusLabel[k.status as ContractStatus]}</Badge>
-                      </TD>
-                    </TR>
-                  ))}
-                </TBody>
-              </Table>
-            )}
+            <ContractList
+              contracts={contracts}
+              clients={clientOptions}
+              processes={processOptions}
+              defaultClientId={client.id}
+              hideClient
+              emptyTitle="Nenhum contrato deste cliente"
+            />
           </Card>
         )}
 
@@ -281,43 +259,15 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
                 </div>
               ))}
             </dl>
-            {rel.transactions.length === 0 ? (
-              <>
-                <EmptyState icon={Wallet} title="Nenhum lançamento deste cliente" />
-                <ComingSoon module="Financeiro" phase={7} />
-              </>
-            ) : (
-              <Table>
-                <THead>
-                  <tr>
-                    <TH>Descrição</TH>
-                    <TH>Tipo</TH>
-                    <TH>Vencimento</TH>
-                    <TH className="text-right">Valor</TH>
-                    <TH>Situação</TH>
-                  </tr>
-                </THead>
-                <TBody>
-                  {rel.transactions.map((t) => {
-                    const s = transactionSituation(t.status as TransactionStatus, t.due_date);
-                    return (
-                      <TR key={t.id}>
-                        <TD>{t.description}</TD>
-                        <TD className="text-ink-2">{transactionKindLabel[t.kind as TransactionKind]}</TD>
-                        <TD className="tabular whitespace-nowrap text-ink-2">{formatDate(t.due_date)}</TD>
-                        <TD className={`tabular text-right whitespace-nowrap ${t.kind === "despesa" ? "text-ink-2" : ""}`}>
-                          {t.kind === "despesa" ? "− " : ""}
-                          {formatCurrency(Number(t.amount))}
-                        </TD>
-                        <TD>
-                          <Badge tone={s.tone}>{s.label}</Badge>
-                        </TD>
-                      </TR>
-                    );
-                  })}
-                </TBody>
-              </Table>
-            )}
+            <TransactionList
+              transactions={transactions}
+              clients={clientOptions}
+              processes={processOptions}
+              contracts={contractOptions}
+              defaults={{ clientId: client.id }}
+              hide={{ client: true }}
+              emptyTitle="Nenhum lançamento deste cliente"
+            />
           </Card>
         )}
 
