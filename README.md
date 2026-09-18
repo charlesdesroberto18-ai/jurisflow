@@ -62,7 +62,7 @@ src/
 
 1. ✅ Arquitetura, layout e navegação
 2. ✅ Supabase, autenticação e banco de dados (RLS)
-3. Clientes
+3. ✅ Clientes
 4. Processos
 5. Prazos, tarefas e agenda
 6. Documentos

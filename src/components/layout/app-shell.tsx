@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Brand, SidebarNav } from "./sidebar-nav";
+import { NoticeFromQuery, ToastProvider } from "@/components/ui/toast";
 import { Topbar, type ShellUser } from "./topbar";
 
 /**
@@ -34,6 +35,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: ReactN
   }, []);
 
   return (
+    <ToastProvider>
     <div className="min-h-dvh lg:pl-60">
       <a
         href="#conteudo"
@@ -84,6 +86,10 @@ export function AppShell({ user, children }: { user: ShellUser; children: ReactN
       <main id="conteudo" className="mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         {children}
       </main>
+      <Suspense>
+        <NoticeFromQuery />
+      </Suspense>
     </div>
+    </ToastProvider>
   );
 }
