@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowLeft, MessageCircle, MessagesSquare, Pencil, Plus, Scale } from "lucide-react";
+import { ArrowLeft, MessageCircle, Pencil, Plus, Scale } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -14,18 +14,18 @@ import { requireSession } from "@/lib/auth";
 import { getClient, getClientRelations, listClientOptions } from "@/lib/data/clients";
 import { listContractOptions, listDocuments } from "@/lib/data/documents";
 import { listContracts, listTransactions } from "@/lib/data/finance";
+import { listCommunications } from "@/lib/data/communications";
+import { CommunicationList } from "@/components/communications/communication-list";
 import { ContractList } from "@/components/finance/contract-list";
 import { TransactionList } from "@/components/finance/transaction-list";
 import { listProcessOptions } from "@/lib/data/schedule";
 import {
-  channelLabel,
   clientStatusLabel,
   clientStatusTone,
   clientTypeLabel,
   processStatusLabel,
   processStatusTone,
   todayInBrazil,
-  type Channel,
   type ProcessStatus,
 } from "@/lib/domain";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
@@ -50,10 +50,6 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function ComingSoon({ module, phase }: { module: string; phase: number }) {
-  return <p className="px-5 pb-6 text-center text-sm text-ink-3">O cadastro por aqui chega com o módulo {module} (fase {phase}).</p>;
-}
-
 export default async function ClientPage({ params, searchParams }: PageProps<"/clientes/[id]">) {
   const { id } = await params;
   const { aba } = await searchParams;
@@ -61,11 +57,12 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
 
   const [client, rel, session] = await Promise.all([getClient(id), getClientRelations(id), requireSession()]);
   // Listas completas e opções de formulário só para as abas que precisam delas.
-  const needsOptions = tab === "documentos" || tab === "contratos" || tab === "financeiro";
-  const [documents, contracts, transactions, clientOptions, processOptions, contractOptions] = await Promise.all([
+  const needsOptions = tab === "documentos" || tab === "contratos" || tab === "financeiro" || tab === "comunicacao";
+  const [documents, contracts, transactions, communications, clientOptions, processOptions, contractOptions] = await Promise.all([
     tab === "documentos" ? listDocuments({ clientId: id }) : [],
     tab === "contratos" ? listContracts({ clientId: id }) : [],
     tab === "financeiro" ? listTransactions({ period: "tudo", clientId: id }) : [],
+    tab === "comunicacao" ? listCommunications({ clientId: id }) : [],
     needsOptions ? listClientOptions() : [],
     needsOptions ? listProcessOptions() : [],
     needsOptions ? listContractOptions() : [],
@@ -273,25 +270,14 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
 
         {tab === "comunicacao" && (
           <Card>
-            {rel.communications.length === 0 ? (
-              <>
-                <EmptyState icon={MessagesSquare} title="Nenhum contato registrado" />
-                <ComingSoon module="Comunicação" phase={8} />
-              </>
-            ) : (
-              <ol className="divide-y divide-line">
-                {rel.communications.map((c) => (
-                  <li key={c.id} className="px-5 py-4">
-                    <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <Badge tone="info">{channelLabel[c.channel as Channel]}</Badge>
-                      <span className="tabular text-ink-3">{formatDateTime(c.occurred_at)}</span>
-                    </div>
-                    <p className="mt-2 font-medium">{c.subject}</p>
-                    {c.description && <p className="mt-1 text-sm whitespace-pre-line text-ink-2">{c.description}</p>}
-                  </li>
-                ))}
-              </ol>
-            )}
+            <CommunicationList
+              communications={communications}
+              clients={clientOptions}
+              processes={processOptions}
+              defaultClientId={client.id}
+              hideClient
+              emptyTitle="Nenhum atendimento com este cliente"
+            />
           </Card>
         )}
       </div>
