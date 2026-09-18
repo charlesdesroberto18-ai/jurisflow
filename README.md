@@ -25,8 +25,8 @@ As migrações ficam em `supabase/migrations/` e devem ser aplicadas em ordem (S
 
 1. `..._init.sql` — tabelas, índices, RLS, trigger de cadastro e bucket privado `documents`.
 2. `..._demo_seed.sql` — função `seed_demo_data()` (dados fictícios; botão em Configurações).
-4. `..._documents.sql` — tipos de arquivo permitidos e limite de 25 MB no bucket.
 3. `..._processes.sql` — dígitos do nº CNJ para busca, índices de texto, trigger de atividade do processo e correção dos dados de demonstração.
+4. `..._documents.sql` — tipos de arquivo permitidos e limite de 25 MB no bucket.
 
 ### Segurança
 
