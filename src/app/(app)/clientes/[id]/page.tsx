@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowLeft, FileSignature, FileText, MessageCircle, MessagesSquare, Pencil, Scale, Wallet } from "lucide-react";
+import { ArrowLeft, FileSignature, FileText, MessageCircle, MessagesSquare, Pencil, Plus, Scale, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -29,7 +29,8 @@ import {
   type TransactionStatus,
 } from "@/lib/domain";
 import { formatBytes, formatCurrency, formatDate, formatDateTime } from "@/lib/format";
-import { DeleteClientButton } from "./delete-client-button";
+import { DeleteButton } from "@/components/forms/delete-button";
+import { deleteClientAction } from "../actions";
 
 export async function generateMetadata({ params }: PageProps<"/clientes/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -105,7 +106,17 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
             <Pencil className="size-4" aria-hidden />
             Editar
           </Link>
-          <DeleteClientButton id={client.id} name={client.name} />
+          <DeleteButton
+            action={deleteClientAction.bind(null, client.id)}
+            title="Excluir cliente?"
+            description={
+              <>
+                <strong className="font-medium text-ink">{client.name}</strong> e o histórico de comunicação serão excluídos
+                definitivamente. Clientes com processos ou contratos não podem ser excluídos.
+              </>
+            }
+            confirmLabel="Excluir cliente"
+          />
         </div>
       </div>
 
@@ -152,11 +163,17 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
 
         {tab === "processos" && (
           <Card>
+            <CardHeader
+              title="Processos"
+              action={
+                <Link href={`/processos/novo?cliente=${client.id}`} className={buttonClasses("secondary", "sm")}>
+                  <Plus className="size-4" aria-hidden />
+                  Novo processo
+                </Link>
+              }
+            />
             {rel.processes.length === 0 ? (
-              <>
-                <EmptyState icon={Scale} title="Nenhum processo deste cliente" />
-                <ComingSoon module="Processos" phase={4} />
-              </>
+              <EmptyState icon={Scale} title="Nenhum processo deste cliente" />
             ) : (
               <Table>
                 <THead>
@@ -170,8 +187,12 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
                 </THead>
                 <TBody>
                   {rel.processes.map((p) => (
-                    <TR key={p.id}>
-                      <TD className="font-mono text-[13px] whitespace-nowrap">{p.number ?? "Sem número"}</TD>
+                    <TR key={p.id} className="hover:bg-subtle">
+                      <TD className="whitespace-nowrap">
+                        <Link href={`/processos/${p.id}`} className="font-mono text-[13px] hover:text-brand hover:underline">
+                          {p.number ?? "Sem número"}
+                        </Link>
+                      </TD>
                       <TD>{p.action_type ?? "—"}</TD>
                       <TD className="text-ink-2">{p.practice_area ?? "—"}</TD>
                       <TD className="text-ink-2">{p.court ?? "—"}</TD>

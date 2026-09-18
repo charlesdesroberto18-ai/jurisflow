@@ -79,3 +79,22 @@ export const UFS = [
   "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA",
   "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
 ] as const;
+
+// Número único de processo (Resolução CNJ 65/2008): NNNNNNN-DD.AAAA.J.TR.OOOO
+
+export function formatCnj(value: string) {
+  const d = onlyDigits(value).slice(0, 20);
+  const parts = [d.slice(0, 7), d.slice(7, 9), d.slice(9, 13), d.slice(13, 14), d.slice(14, 16), d.slice(16, 20)];
+  const seps = ["", "-", ".", ".", ".", "."];
+  return parts.reduce((acc, part, i) => (part ? acc + seps[i] + part : acc), "");
+}
+
+/** Valida os dígitos verificadores (módulo 97, ISO 7064). */
+export function isValidCnj(value: string) {
+  const d = onlyDigits(value);
+  if (d.length !== 20) return false;
+  const n = d.slice(0, 7);
+  const dv = d.slice(7, 9);
+  const rest = d.slice(9); // AAAA J TR OOOO
+  return BigInt(`${n}${rest}${dv}`) % BigInt(97) === BigInt(1);
+}

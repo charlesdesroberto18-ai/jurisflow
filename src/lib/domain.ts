@@ -84,3 +84,57 @@ export function transactionSituation(status: TransactionStatus, dueDate: string)
   if (status === "cancelado") return { label: "Cancelado", tone: "neutral" };
   return dueDate < todayInBrazil() ? { label: "Atrasado", tone: "danger" } : { label: "Pendente", tone: "warning" };
 }
+
+export type Process = {
+  id: string;
+  client_id: string;
+  number: string | null;
+  opposing_party: string | null;
+  court: string | null;
+  court_division: string | null;
+  district: string | null;
+  practice_area: string | null;
+  action_type: string | null;
+  status: ProcessStatus;
+  filed_at: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type Priority = "baixa" | "media" | "alta" | "urgente";
+export const priorityLabel: Record<Priority, string> = { baixa: "Baixa", media: "Média", alta: "Alta", urgente: "Urgente" };
+export const priorityTone: Record<Priority, BadgeTone> = { baixa: "neutral", media: "info", alta: "warning", urgente: "danger" };
+
+/** Situação efetiva de um prazo: pendente com data passada = vencido; vence hoje ou em breve = alerta. */
+export function deadlineSituation(status: "pendente" | "concluido", dueDate: string): { label: string; tone: BadgeTone } {
+  if (status === "concluido") return { label: "Concluído", tone: "success" };
+  const today = todayInBrazil();
+  if (dueDate < today) return { label: "Vencido", tone: "danger" };
+  if (dueDate === today) return { label: "Vence hoje", tone: "danger" };
+  const days = Math.round((Date.parse(dueDate) - Date.parse(today)) / 86_400_000);
+  if (days <= 3) return { label: `Em ${days} dia${days > 1 ? "s" : ""}`, tone: "warning" };
+  return { label: "Pendente", tone: "neutral" };
+}
+
+export type AppointmentKind = "audiencia" | "reuniao" | "compromisso" | "outro";
+export const appointmentKindLabel: Record<AppointmentKind, string> = {
+  audiencia: "Audiência",
+  reuniao: "Reunião",
+  compromisso: "Compromisso",
+  outro: "Outro",
+};
+export type AppointmentStatus = "agendado" | "realizado" | "cancelado";
+export const appointmentStatusLabel: Record<AppointmentStatus, string> = {
+  agendado: "Agendado",
+  realizado: "Realizado",
+  cancelado: "Cancelado",
+};
+
+export type TaskStatus = "pendente" | "em_andamento" | "concluida";
+export const taskStatusLabel: Record<TaskStatus, string> = {
+  pendente: "Pendente",
+  em_andamento: "Em andamento",
+  concluida: "Concluída",
+};
+export const taskStatusTone: Record<TaskStatus, BadgeTone> = { pendente: "neutral", em_andamento: "info", concluida: "success" };

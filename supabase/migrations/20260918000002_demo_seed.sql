@@ -27,38 +27,38 @@ begin
   end if;
 
   insert into public.clients (office_id, name, type, document, birth_date, phone, whatsapp, email, address, city, state, zip_code, notes)
-  values (v_office, 'Ana Beatriz Moreira', 'pf', '52601815906', '1987-03-14', '(11) 3456-7812', '(11) 98765-4321', 'ana.moreira@exemplo.com.br', 'Rua das Acácias, 214, ap. 32', 'São Paulo', 'SP', '04567010', 'Prefere contato por WhatsApp no fim da tarde.')
+  values (v_office, 'Ana Beatriz Moreira', 'pf', '52601815906', '1987-03-14', '1134567812', '11987654321', 'ana.moreira@exemplo.com.br', 'Rua das Acácias, 214, ap. 32', 'São Paulo', 'SP', '04567010', 'Prefere contato por WhatsApp no fim da tarde.')
   returning id into c_ana;
   insert into public.clients (office_id, name, type, document, birth_date, phone, whatsapp, email, address, city, state, zip_code)
-  values (v_office, 'Roberto Carvalho Lima', 'pf', '08301661305', '1975-11-02', '(11) 2233-4455', '(11) 99812-3344', 'roberto.lima@exemplo.com.br', 'Av. Brigadeiro Faria Lima, 1500, sala 4', 'São Paulo', 'SP', '01452001')
+  values (v_office, 'Roberto Carvalho Lima', 'pf', '08301661305', '1975-11-02', '1122334455', '11998123344', 'roberto.lima@exemplo.com.br', 'Av. Brigadeiro Faria Lima, 1500, sala 4', 'São Paulo', 'SP', '01452001')
   returning id into c_roberto;
   insert into public.clients (office_id, name, type, document, phone, whatsapp, email, address, city, state, zip_code, notes)
-  values (v_office, 'Padaria Pão Dourado Ltda.', 'pj', '99351819000160', '(11) 4002-1188', '(11) 97777-0101', 'financeiro@paodourado.exemplo.com.br', 'Rua Voluntários da Pátria, 890', 'São Paulo', 'SP', '02010000', 'Responsável: Sr. Joaquim (sócio-administrador).')
+  values (v_office, 'Padaria Pão Dourado Ltda.', 'pj', '99351819000160', '1140021188', '11977770101', 'financeiro@paodourado.exemplo.com.br', 'Rua Voluntários da Pátria, 890', 'São Paulo', 'SP', '02010000', 'Responsável: Sr. Joaquim (sócio-administrador).')
   returning id into c_padaria;
   insert into public.clients (office_id, name, type, document, birth_date, phone, whatsapp, email, city, state)
-  values (v_office, 'Marcos Vinícius Teixeira', 'pf', '18609139034', '1992-07-21', '(19) 3232-9090', '(19) 99123-4567', 'marcos.teixeira@exemplo.com.br', 'Campinas', 'SP')
+  values (v_office, 'Marcos Vinícius Teixeira', 'pf', '18609139034', '1992-07-21', '1932329090', '19991234567', 'marcos.teixeira@exemplo.com.br', 'Campinas', 'SP')
   returning id into c_marcos;
   insert into public.clients (office_id, name, type, document, birth_date, phone, whatsapp, email, city, state)
-  values (v_office, 'Luiza Fernandes Rocha', 'pf', '99603082430', '1968-01-30', '(11) 3021-5566', '(11) 98444-1212', 'luiza.rocha@exemplo.com.br', 'Santo André', 'SP')
+  values (v_office, 'Luiza Fernandes Rocha', 'pf', '99603082430', '1968-01-30', '1130215566', '11984441212', 'luiza.rocha@exemplo.com.br', 'Santo André', 'SP')
   returning id into c_luiza;
   insert into public.clients (office_id, name, type, document, phone, email, city, state, status)
-  values (v_office, 'Transportes Rota Sul Eireli', 'pj', '09378657000161', '(11) 4555-7070', 'contato@rotasul.exemplo.com.br', 'Guarulhos', 'SP', 'inativo')
+  values (v_office, 'Transportes Rota Sul Eireli', 'pj', '09378657000161', '1145557070', 'contato@rotasul.exemplo.com.br', 'Guarulhos', 'SP', 'inativo')
   returning id into c_transportes;
 
   insert into public.processes (office_id, client_id, number, opposing_party, court, court_division, district, practice_area, action_type, status, filed_at)
-  values (v_office, c_roberto, '1002345-67.2025.5.02.0031', 'Metalúrgica Horizonte S.A.', 'TRT-2', '31ª Vara do Trabalho', 'São Paulo', 'Trabalhista', 'Reclamação trabalhista', 'ativo', today - 210)
+  values (v_office, c_roberto, '1002345-70.2025.5.02.0031', 'Metalúrgica Horizonte S.A.', 'TRT-2', '31ª Vara do Trabalho', 'São Paulo', 'Trabalhista', 'Reclamação trabalhista', 'ativo', today - 210)
   returning id into p_trab;
   insert into public.processes (office_id, client_id, number, opposing_party, court, court_division, district, practice_area, action_type, status, filed_at)
-  values (v_office, c_ana, '1034567-12.2025.8.26.0100', 'Carlos Eduardo Moreira', 'TJSP', '2ª Vara de Família e Sucessões', 'São Paulo', 'Família', 'Ação de alimentos', 'ativo', today - 95)
+  values (v_office, c_ana, '1034567-60.2025.8.26.0100', 'Carlos Eduardo Moreira', 'TJSP', '2ª Vara de Família e Sucessões', 'São Paulo', 'Família', 'Ação de alimentos', 'ativo', today - 95)
   returning id into p_fam;
   insert into public.processes (office_id, client_id, number, opposing_party, court, court_division, district, practice_area, action_type, status, filed_at)
-  values (v_office, c_marcos, '0012345-88.2026.8.26.0114', 'Operadora Conecta Telecom S.A.', 'TJSP', '1º Juizado Especial Cível', 'Campinas', 'Consumidor', 'Indenização por danos morais', 'ativo', today - 40)
+  values (v_office, c_marcos, '0012345-39.2026.8.26.0114', 'Operadora Conecta Telecom S.A.', 'TJSP', '1º Juizado Especial Cível', 'Campinas', 'Consumidor', 'Indenização por danos morais', 'ativo', today - 40)
   returning id into p_cons;
   insert into public.processes (office_id, client_id, number, opposing_party, court, court_division, district, practice_area, action_type, status, filed_at)
-  values (v_office, c_padaria, '1008765-43.2024.8.26.0100', 'Distribuidora Grão Fino Ltda.', 'TJSP', '15ª Vara Cível', 'São Paulo', 'Cível', 'Ação de cobrança', 'suspenso', today - 400)
+  values (v_office, c_padaria, '1008765-94.2024.8.26.0100', 'Distribuidora Grão Fino Ltda.', 'TJSP', '15ª Vara Cível', 'São Paulo', 'Cível', 'Ação de cobrança', 'suspenso', today - 400)
   returning id into p_civ;
   insert into public.processes (office_id, client_id, number, opposing_party, court, court_division, district, practice_area, action_type, status, filed_at)
-  values (v_office, c_luiza, '5004321-10.2023.4.03.6126', 'Instituto Nacional do Seguro Social', 'TRF-3', '1ª Vara Federal', 'Santo André', 'Previdenciário', 'Aposentadoria por idade', 'encerrado', today - 820)
+  values (v_office, c_luiza, '5004321-20.2023.4.03.6126', 'Instituto Nacional do Seguro Social', 'TRF-3', '1ª Vara Federal', 'Santo André', 'Previdenciário', 'Aposentadoria por idade', 'encerrado', today - 820)
   returning id into p_prev;
 
   insert into public.process_movements (office_id, process_id, occurred_on, description) values

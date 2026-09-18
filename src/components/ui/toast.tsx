@@ -18,6 +18,9 @@ const NOTICES: Record<string, string> = {
   "cliente-salvo": "Alterações salvas.",
   "cliente-excluido": "Cliente excluído.",
   "senha-alterada": "Senha alterada.",
+  "processo-criado": "Processo cadastrado.",
+  "processo-salvo": "Alterações salvas.",
+  "processo-excluido": "Processo excluído.",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {

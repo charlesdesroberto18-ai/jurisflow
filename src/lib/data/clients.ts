@@ -2,6 +2,7 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { onlyDigits } from "@/lib/br";
 import type { Client, ClientStatus, ClientType } from "@/lib/domain";
+import { sanitizeSearch } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
 
 export const CLIENTS_PAGE_SIZE = 20;
@@ -13,10 +14,6 @@ export type ClientFilters = {
   page?: number;
 };
 
-/** Remove caracteres com significado na sintaxe de filtros do PostgREST (vírgula, parênteses, curingas). */
-function sanitizeSearch(q: string) {
-  return q.replace(/[,()*%\\:"'.]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
-}
 
 export async function listClients({ q, type, status, page = 1 }: ClientFilters) {
   const supabase = await createClient();
@@ -98,4 +95,12 @@ export async function getClientRelations(clientId: string) {
     transactions: transactions.data ?? [],
     communications: communications.data ?? [],
   };
+}
+
+/** Opções para selects de cliente (formulários de processo, contrato etc.). */
+export async function listClientOptions() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("clients").select("id, name, status").order("name").limit(2000);
+  if (error) throw new Error("Falha ao carregar clientes.");
+  return (data ?? []) as { id: string; name: string; status: "ativo" | "inativo" }[];
 }

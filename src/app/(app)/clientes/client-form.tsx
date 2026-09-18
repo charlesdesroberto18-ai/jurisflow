@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, type ReactNode } from "react";
+import { useActionState, useState } from "react";
 import { FormMessage, SubmitButton } from "@/components/forms/form-parts";
+import { FormSection as Section } from "@/components/forms/form-section";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DateInput, Field, Input, Select, Textarea } from "@/components/ui/field";
@@ -17,18 +18,6 @@ type ClientFormProps = {
   cancelHref: string;
   submitLabel: string;
 };
-
-function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
-  return (
-    <div className="grid gap-x-8 gap-y-4 border-b border-line px-5 py-6 last:border-b-0 md:grid-cols-[200px_1fr]">
-      <div>
-        <h2 className="text-[15px] font-semibold">{title}</h2>
-        {description && <p className="mt-0.5 text-sm text-ink-3">{description}</p>}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">{children}</div>
-    </div>
-  );
-}
 
 export function ClientForm({ action, client, cancelHref, submitLabel }: ClientFormProps) {
   const [state, formAction] = useActionState(action, initialFormState);
