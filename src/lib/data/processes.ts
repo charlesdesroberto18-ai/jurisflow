@@ -67,10 +67,10 @@ export async function getProcess(id: string): Promise<ProcessWithClient> {
   return data as unknown as ProcessWithClient;
 }
 
-/** Movimentações, prazos, audiências, tarefas e documentos do processo. */
+/** Movimentações e documentos do processo (prazos, audiências e tarefas vêm de lib/data/schedule). */
 export async function getProcessRelations(processId: string) {
   const supabase = await createClient();
-  const [movements, deadlines, hearings, tasks, documents] = await Promise.all([
+  const [movements, documents] = await Promise.all([
     supabase
       .from("process_movements")
       .select("id, occurred_on, description, created_at")
@@ -78,37 +78,11 @@ export async function getProcessRelations(processId: string) {
       .order("occurred_on", { ascending: false })
       .order("created_at", { ascending: false }),
     supabase
-      .from("deadlines")
-      .select("id, title, description, due_date, priority, status")
-      .eq("process_id", processId)
-      .order("due_date"),
-    supabase
-      .from("appointments")
-      .select("id, title, starts_at, ends_at, location, status")
-      .eq("process_id", processId)
-      .eq("kind", "audiencia")
-      .order("starts_at", { ascending: false }),
-    supabase
-      .from("tasks")
-      .select("id, title, due_date, priority, status")
-      .eq("process_id", processId)
-      .order("due_date", { nullsFirst: false }),
-    supabase
       .from("documents")
       .select("id, name, category, size_bytes, created_at")
       .eq("process_id", processId)
       .order("created_at", { ascending: false }),
   ]);
-
-  for (const r of [movements, deadlines, hearings, tasks, documents]) {
-    if (r.error) throw new Error("Falha ao carregar os dados do processo.");
-  }
-
-  return {
-    movements: movements.data ?? [],
-    deadlines: deadlines.data ?? [],
-    hearings: hearings.data ?? [],
-    tasks: tasks.data ?? [],
-    documents: documents.data ?? [],
-  };
+  if (movements.error || documents.error) throw new Error("Falha ao carregar os dados do processo.");
+  return { movements: movements.data ?? [], documents: documents.data ?? [] };
 }

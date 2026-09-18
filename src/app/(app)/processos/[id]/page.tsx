@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowLeft, CheckSquare, FileText, Gavel, Hourglass, Pencil } from "lucide-react";
+import { ArrowLeft, FileText, Pencil } from "lucide-react";
 import { DeleteButton } from "@/components/forms/delete-button";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
@@ -9,21 +9,13 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { Tabs } from "@/components/ui/tabs";
+import { DeadlineList } from "@/components/schedule/deadline-list";
+import { HearingList } from "@/components/schedule/hearing-list";
+import { TaskList } from "@/components/schedule/task-list";
+import { listClientOptions } from "@/lib/data/clients";
 import { getProcess, getProcessRelations } from "@/lib/data/processes";
-import {
-  appointmentStatusLabel,
-  deadlineSituation,
-  priorityLabel,
-  priorityTone,
-  processStatusLabel,
-  processStatusTone,
-  taskStatusLabel,
-  taskStatusTone,
-  todayInBrazil,
-  type AppointmentStatus,
-  type Priority,
-  type TaskStatus,
-} from "@/lib/domain";
+import { listDeadlines, listProcessHearings, listProcessOptions, listTasks } from "@/lib/data/schedule";
+import { processStatusLabel, processStatusTone, todayInBrazil } from "@/lib/domain";
 import { formatBytes, formatDate, formatDateTime } from "@/lib/format";
 import { deleteProcessAction } from "../actions";
 import { MovementsPanel } from "./movements-panel";
@@ -55,22 +47,30 @@ export default async function ProcessPage({ params, searchParams }: PageProps<"/
   const { aba } = await searchParams;
   const tab: Tab = TABS.includes(aba as Tab) ? (aba as Tab) : "informacoes";
 
-  const [process, rel] = await Promise.all([getProcess(id), getProcessRelations(id)]);
+  const [process, rel, deadlines, tasks, hearings, processOptions, clientOptions] = await Promise.all([
+    getProcess(id),
+    getProcessRelations(id),
+    listDeadlines({ situacao: "todos", processId: id }),
+    listTasks({ situacao: "todas", processId: id }),
+    listProcessHearings(id),
+    listProcessOptions(),
+    listClientOptions(),
+  ]);
   const base = `/processos/${process.id}`;
   const today = todayInBrazil();
-  const openDeadlines = rel.deadlines.filter((d) => d.status === "pendente");
+  const openDeadlines = deadlines.filter((d) => d.status === "pendente");
   const overdue = openDeadlines.filter((d) => d.due_date < today).length;
 
   const tabs = [
     { key: "informacoes", label: "Informações" },
     { key: "movimentacoes", label: "Movimentações", count: rel.movements.length },
     { key: "prazos", label: "Prazos", count: openDeadlines.length },
-    { key: "audiencias", label: "Audiências", count: rel.hearings.length },
-    { key: "tarefas", label: "Tarefas", count: rel.tasks.filter((t) => t.status !== "concluida").length },
+    { key: "audiencias", label: "Audiências", count: hearings.length },
+    { key: "tarefas", label: "Tarefas", count: tasks.filter((t) => t.status !== "concluida").length },
     { key: "documentos", label: "Documentos", count: rel.documents.length },
   ].map((t) => ({ ...t, href: t.key === "informacoes" ? base : `${base}?aba=${t.key}` }));
 
-  const nextHearing = rel.hearings
+  const nextHearing = hearings
     .filter((h) => h.status === "agendado" && h.starts_at >= new Date().toISOString())
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
 
@@ -170,118 +170,34 @@ export default async function ProcessPage({ params, searchParams }: PageProps<"/
 
         {tab === "prazos" && (
           <Card>
-            {rel.deadlines.length === 0 ? (
-              <>
-                <EmptyState icon={Hourglass} title="Nenhum prazo neste processo" />
-                <ComingSoon module="Prazos" phase={5} />
-              </>
-            ) : (
-              <Table>
-                <THead>
-                  <tr>
-                    <TH>Prazo</TH>
-                    <TH>Data</TH>
-                    <TH>Prioridade</TH>
-                    <TH>Situação</TH>
-                  </tr>
-                </THead>
-                <TBody>
-                  {rel.deadlines.map((d) => {
-                    const s = deadlineSituation(d.status as "pendente" | "concluido", d.due_date);
-                    return (
-                      <TR key={d.id}>
-                        <TD className={d.status === "concluido" ? "text-ink-3 line-through" : "font-medium"}>{d.title}</TD>
-                        <TD className="tabular whitespace-nowrap text-ink-2">{formatDate(d.due_date)}</TD>
-                        <TD>
-                          <Badge tone={priorityTone[d.priority as Priority]}>{priorityLabel[d.priority as Priority]}</Badge>
-                        </TD>
-                        <TD>
-                          <Badge tone={s.tone}>{s.label}</Badge>
-                        </TD>
-                      </TR>
-                    );
-                  })}
-                </TBody>
-              </Table>
-            )}
+            <DeadlineList
+              deadlines={deadlines}
+              processes={processOptions}
+              defaultProcessId={process.id}
+              hideProcess
+              emptyTitle="Nenhum prazo neste processo"
+              emptyDescription="Cadastre os prazos para receber os alertas de vencimento."
+            />
           </Card>
         )}
 
         {tab === "audiencias" && (
           <Card>
-            {rel.hearings.length === 0 ? (
-              <>
-                <EmptyState icon={Gavel} title="Nenhuma audiência neste processo" />
-                <ComingSoon module="Agenda" phase={5} />
-              </>
-            ) : (
-              <Table>
-                <THead>
-                  <tr>
-                    <TH>Audiência</TH>
-                    <TH>Data e hora</TH>
-                    <TH>Local</TH>
-                    <TH>Situação</TH>
-                  </tr>
-                </THead>
-                <TBody>
-                  {rel.hearings.map((h) => (
-                    <TR key={h.id}>
-                      <TD className="font-medium">{h.title}</TD>
-                      <TD className="tabular whitespace-nowrap text-ink-2">{formatDateTime(h.starts_at)}</TD>
-                      <TD className="text-ink-2">{h.location ?? "—"}</TD>
-                      <TD>
-                        <Badge tone={h.status === "agendado" ? "info" : "neutral"}>
-                          {appointmentStatusLabel[h.status as AppointmentStatus]}
-                        </Badge>
-                      </TD>
-                    </TR>
-                  ))}
-                </TBody>
-              </Table>
-            )}
+            <HearingList hearings={hearings} processId={process.id} clients={clientOptions} processes={processOptions} />
           </Card>
         )}
 
         {tab === "tarefas" && (
           <Card>
-            {rel.tasks.length === 0 ? (
-              <>
-                <EmptyState icon={CheckSquare} title="Nenhuma tarefa neste processo" />
-                <ComingSoon module="Tarefas" phase={5} />
-              </>
-            ) : (
-              <Table>
-                <THead>
-                  <tr>
-                    <TH>Tarefa</TH>
-                    <TH>Prazo</TH>
-                    <TH>Prioridade</TH>
-                    <TH>Status</TH>
-                  </tr>
-                </THead>
-                <TBody>
-                  {rel.tasks.map((t) => {
-                    const late = t.status !== "concluida" && t.due_date && t.due_date < today;
-                    return (
-                      <TR key={t.id}>
-                        <TD className={t.status === "concluida" ? "text-ink-3 line-through" : "font-medium"}>{t.title}</TD>
-                        <TD className={`tabular whitespace-nowrap ${late ? "font-medium text-danger" : "text-ink-2"}`}>
-                          {t.due_date ? formatDate(t.due_date) : "—"}
-                          {late && " (atrasada)"}
-                        </TD>
-                        <TD>
-                          <Badge tone={priorityTone[t.priority as Priority]}>{priorityLabel[t.priority as Priority]}</Badge>
-                        </TD>
-                        <TD>
-                          <Badge tone={taskStatusTone[t.status as TaskStatus]}>{taskStatusLabel[t.status as TaskStatus]}</Badge>
-                        </TD>
-                      </TR>
-                    );
-                  })}
-                </TBody>
-              </Table>
-            )}
+            <TaskList
+              tasks={tasks}
+              clients={clientOptions}
+              processes={processOptions}
+              defaultProcessId={process.id}
+              defaultClientId={process.client?.id}
+              hideLinks
+              emptyTitle="Nenhuma tarefa neste processo"
+            />
           </Card>
         )}
 

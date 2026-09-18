@@ -65,7 +65,7 @@ src/
 2. ✅ Supabase, autenticação e banco de dados (RLS)
 3. ✅ Clientes
 4. ✅ Processos
-5. Prazos, tarefas e agenda
+5. ✅ Prazos, tarefas e agenda
 6. Documentos
 7. Financeiro e contratos
 8. Comunicação
