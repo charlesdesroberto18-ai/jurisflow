@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
-import { initialFormState, type FormState } from "@/lib/form-state";
+import type { FormState } from "@/lib/form-state";
 import { FormMessage, SubmitButton } from "./form-parts";
+import { useFormAction } from "./use-form-action";
 
 type FormModalProps = {
   open: boolean;
@@ -36,24 +37,24 @@ function FormModalBody({
   children,
 }: Pick<FormModalProps, "onClose" | "submitLabel" | "action" | "children">) {
   const { show } = useToast();
-  const [state, formAction] = useActionState(async (prev: FormState, formData: FormData) => {
+  const { state, pending, formProps } = useFormAction(async (prev: FormState, formData: FormData) => {
     const result = await action(prev, formData);
     if (result.status === "success") {
       show(result.message ?? "Salvo.");
       onClose();
     }
     return result;
-  }, initialFormState);
+  });
 
   return (
-    <form action={formAction} noValidate>
+    <form {...formProps} noValidate>
       {state.status === "error" && state.message && <FormMessage state={state} className="mb-4" />}
       <div className="grid gap-4 sm:grid-cols-2">{children(state)}</div>
       <div className="sticky bottom-0 -mx-5 -mb-4 mt-6 flex flex-col-reverse gap-2 border-t border-line bg-surface px-5 py-3 sm:flex-row sm:justify-end">
         <Button variant="secondary" onClick={onClose}>
           Cancelar
         </Button>
-        <SubmitButton>{submitLabel}</SubmitButton>
+        <SubmitButton pending={pending}>{submitLabel}</SubmitButton>
       </div>
     </form>
   );

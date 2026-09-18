@@ -98,32 +98,30 @@ export function TaskList({ tasks, clients, processes, defaultProcessId, defaultC
                     ) : (
                       "Sem prazo"
                     )}
-                    {!hideLinks && t.client && (
-                      <>
-                        {" "}
-                        para{" "}
+                  </p>
+                  {!hideLinks && (t.client || t.process) && (
+                    <p className="mt-0.5 flex flex-wrap gap-x-3 text-sm text-ink-3">
+                      {t.client && (
                         <Link href={`/clientes/${t.client.id}`} className="text-ink-2 hover:text-brand hover:underline">
                           {t.client.name}
                         </Link>
-                      </>
-                    )}
-                    {!hideLinks && t.process && (
-                      <>
-                        {" "}
-                        em{" "}
-                        <Link href={`/processos/${t.process.id}?aba=tarefas`} className="font-mono text-[13px] text-ink-2 hover:text-brand hover:underline">
-                          {t.process.number ?? t.process.action_type ?? "processo"}
+                      )}
+                      {t.process && (
+                        <Link
+                          href={`/processos/${t.process.id}?aba=tarefas`}
+                          className="font-mono text-[13px] whitespace-nowrap text-ink-2 hover:text-brand hover:underline"
+                        >
+                          {t.process.number ?? t.process.action_type ?? "Processo"}
                         </Link>
-                      </>
-                    )}
-                  </p>
+                      )}
+                    </p>
+                  )}
                   {t.description && <p className="mt-1 line-clamp-2 text-sm text-ink-2">{t.description}</p>}
                 </div>
                 <div className="flex shrink-0 items-start gap-1">
                   <Button
                     variant="ghost"
-                    size="sm"
-                    className="size-8 px-0"
+                    size="icon"
                     aria-label="Editar tarefa"
                     onClick={() =>
                       setEditing({
@@ -145,8 +143,7 @@ export function TaskList({ tasks, clients, processes, defaultProcessId, defaultC
                     title="Excluir tarefa?"
                     description={`A tarefa "${t.title}" será excluída definitivamente.`}
                     variant="ghost"
-                    size="sm"
-                    className="size-8 px-0"
+                    size="icon"
                     label={<Trash2 className="size-4" />}
                     aria-label="Excluir tarefa"
                   />

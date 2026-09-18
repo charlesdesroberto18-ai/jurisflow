@@ -83,25 +83,25 @@ export function DeadlineList({ deadlines, processes, defaultProcessId, hideProce
                   <p className="mt-0.5 text-sm text-ink-3">
                     <span className="tabular">{formatDate(d.due_date)}</span>
                     {!done && <span>, {relativeDay(d.due_date).toLowerCase()}</span>}
-                    {!hideProcess && d.process && (
-                      <>
-                        {" "}
-                        em{" "}
-                        <Link href={`/processos/${d.process.id}?aba=prazos`} className="font-mono text-[13px] text-ink-2 hover:text-brand hover:underline">
-                          {d.process.number ?? d.process.action_type ?? "processo sem número"}
-                        </Link>
-                        {d.process.client && <span> ({d.process.client.name})</span>}
-                      </>
-                    )}
                   </p>
+                  {!hideProcess && d.process && (
+                    <p className="mt-0.5 text-sm text-ink-3">
+                      <Link
+                        href={`/processos/${d.process.id}?aba=prazos`}
+                        className="font-mono text-[13px] whitespace-nowrap text-ink-2 hover:text-brand hover:underline"
+                      >
+                        {d.process.number ?? d.process.action_type ?? "Processo sem número"}
+                      </Link>
+                      {d.process.client && <span> {d.process.client.name}</span>}
+                    </p>
+                  )}
                   {d.description && <p className="mt-1 line-clamp-2 text-sm text-ink-2">{d.description}</p>}
                 </div>
                 <div className="flex shrink-0 items-start gap-1">
                   <ToggleDone id={d.id} done={done} />
                   <Button
                     variant="ghost"
-                    size="sm"
-                    className="size-8 px-0"
+                    size="icon"
                     aria-label="Editar prazo"
                     onClick={() =>
                       setEditing({
@@ -121,8 +121,7 @@ export function DeadlineList({ deadlines, processes, defaultProcessId, hideProce
                     title="Excluir prazo?"
                     description={`O prazo "${d.title}" será excluído definitivamente.`}
                     variant="ghost"
-                    size="sm"
-                    className="size-8 px-0"
+                    size="icon"
                     label={<Trash2 className="size-4" />}
                     aria-label="Excluir prazo"
                   />

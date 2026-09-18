@@ -8,11 +8,14 @@ import { Input } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
 import type { FormState } from "@/lib/form-state";
 
-/** Botão de envio que mostra carregamento enquanto a Server Action roda. */
-export function SubmitButton({ children, ...props }: ButtonProps) {
+/**
+ * Botão de envio que mostra carregamento enquanto a Server Action roda.
+ * `pending` explícito é usado com `useFormAction` (envio interceptado, fora do useFormStatus).
+ */
+export function SubmitButton({ children, pending: pendingProp, ...props }: ButtonProps & { pending?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" loading={pending} {...props}>
+    <Button type="submit" loading={pendingProp ?? pending} {...props}>
       {children}
     </Button>
   );

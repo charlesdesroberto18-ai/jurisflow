@@ -67,13 +67,13 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
           <h2 className="text-lg font-semibold">{title}</h2>
           <div className="flex items-center gap-1">
-            <Link href={hrefFor(view, step(-1))} className={buttonClasses("secondary", "sm", "size-8 px-0")} aria-label="Período anterior">
+            <Link href={hrefFor(view, step(-1))} className={buttonClasses("secondary", "icon")} aria-label="Período anterior">
               <ChevronLeft className="size-4" />
             </Link>
             <Link href={hrefFor(view, today)} className={buttonClasses("secondary", "sm")}>
               Hoje
             </Link>
-            <Link href={hrefFor(view, step(1))} className={buttonClasses("secondary", "sm", "size-8 px-0")} aria-label="Próximo período">
+            <Link href={hrefFor(view, step(1))} className={buttonClasses("secondary", "icon")} aria-label="Próximo período">
               <ChevronRight className="size-4" />
             </Link>
           </div>

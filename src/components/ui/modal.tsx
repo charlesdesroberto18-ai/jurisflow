@@ -57,7 +57,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
               </h2>
               {description && <p className="mt-0.5 text-sm text-ink-3">{description}</p>}
             </div>
-            <Button variant="ghost" size="sm" className="-mr-2 size-8 px-0" onClick={onClose} aria-label="Fechar">
+            <Button variant="ghost" size="icon" className="-mr-2" onClick={onClose} aria-label="Fechar">
               <X className="size-4" />
             </Button>
           </header>

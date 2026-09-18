@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { FormMessage, SubmitButton } from "@/components/forms/form-parts";
+import { useFormAction } from "@/components/forms/use-form-action";
 import { FormSection as Section } from "@/components/forms/form-section";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -10,7 +11,7 @@ import { DateInput, Field, Input, Select, Textarea } from "@/components/ui/field
 import { formatCep, formatCnpj, formatCpf, formatPhone, UFS } from "@/lib/br";
 import { cn } from "@/lib/cn";
 import type { Client, ClientType } from "@/lib/domain";
-import { initialFormState, type FormState } from "@/lib/form-state";
+import type { FormState } from "@/lib/form-state";
 
 type ClientFormProps = {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
@@ -20,7 +21,7 @@ type ClientFormProps = {
 };
 
 export function ClientForm({ action, client, cancelHref, submitLabel }: ClientFormProps) {
-  const [state, formAction] = useActionState(action, initialFormState);
+  const { state, pending, formProps } = useFormAction(action);
   const errors = state.fieldErrors ?? {};
   const v = state.values;
   // Valor atual: o último enviado (após erro) ou o do cliente em edição.
@@ -34,7 +35,7 @@ export function ClientForm({ action, client, cancelHref, submitLabel }: ClientFo
   const [cep, setCep] = useState(formatCep(client?.zip_code ?? ""));
 
   return (
-    <form action={formAction} noValidate>
+    <form {...formProps} noValidate>
       <FormMessage state={state} className="mb-4" />
       <Card>
         <Section title="Identificação">
@@ -153,7 +154,7 @@ export function ClientForm({ action, client, cancelHref, submitLabel }: ClientFo
         <Link href={cancelHref} className={buttonClasses("secondary")}>
           Cancelar
         </Link>
-        <SubmitButton>{submitLabel}</SubmitButton>
+        <SubmitButton pending={pending}>{submitLabel}</SubmitButton>
       </div>
     </form>
   );

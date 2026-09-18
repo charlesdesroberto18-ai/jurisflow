@@ -61,8 +61,7 @@ export function HearingList({ hearings, processId, clients, processes }: Props) 
                 <div className="flex shrink-0 items-start gap-1">
                   <Button
                     variant="ghost"
-                    size="sm"
-                    className="size-8 px-0"
+                    size="icon"
                     aria-label="Editar audiência"
                     onClick={() =>
                       setEditing({
@@ -87,8 +86,7 @@ export function HearingList({ hearings, processId, clients, processes }: Props) 
                     title="Excluir audiência?"
                     description={`"${h.title}" será excluída da agenda.`}
                     variant="ghost"
-                    size="sm"
-                    className="size-8 px-0"
+                    size="icon"
                     label={<Trash2 className="size-4" />}
                     aria-label="Excluir audiência"
                   />

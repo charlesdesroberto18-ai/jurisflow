@@ -173,8 +173,7 @@ export function AgendaCalendar({ view, date, days, appointments, deadlines, clie
               title="Excluir compromisso?"
               description={`"${a.title}" será excluído da agenda.`}
               variant="ghost"
-              size="sm"
-              className="size-8 shrink-0 px-0"
+              size="icon"
               label={<Trash2 className="size-4" />}
               aria-label="Excluir compromisso"
             />

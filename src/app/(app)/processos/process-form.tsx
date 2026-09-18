@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { FormMessage, SubmitButton } from "@/components/forms/form-parts";
+import { useFormAction } from "@/components/forms/use-form-action";
 import { FormSection } from "@/components/forms/form-section";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DateInput, Field, Input, Select, Textarea } from "@/components/ui/field";
 import { formatCnj } from "@/lib/br";
 import { processStatusLabel, type Process } from "@/lib/domain";
-import { initialFormState, type FormState } from "@/lib/form-state";
+import type { FormState } from "@/lib/form-state";
 import { PRACTICE_AREAS, PROCESS_STATUSES } from "@/lib/validation/process";
 
 type ProcessFormProps = {
@@ -24,14 +25,14 @@ type ProcessFormProps = {
 const COURTS = ["TJSP", "TJRJ", "TJMG", "TJRS", "TJPR", "TRT-2", "TRT-15", "TRF-1", "TRF-3", "STJ", "STF", "TST", "JEF"];
 
 export function ProcessForm({ action, process, clients, defaultClientId, cancelHref, submitLabel }: ProcessFormProps) {
-  const [state, formAction] = useActionState(action, initialFormState);
+  const { state, pending, formProps } = useFormAction(action);
   const errors = state.fieldErrors ?? {};
   const val = (key: keyof Process) => state.values?.[key] ?? (process?.[key] as string | null | undefined) ?? "";
   const [number, setNumber] = useState(process?.number ?? "");
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <form action={formAction} noValidate>
+    <form {...formProps} noValidate>
       <FormMessage state={state} className="mb-4" />
       <Card>
         <FormSection title="Processo">
@@ -125,7 +126,7 @@ export function ProcessForm({ action, process, clients, defaultClientId, cancelH
         <Link href={cancelHref} className={buttonClasses("secondary")}>
           Cancelar
         </Link>
-        <SubmitButton>{submitLabel}</SubmitButton>
+        <SubmitButton pending={pending}>{submitLabel}</SubmitButton>
       </div>
     </form>
   );
