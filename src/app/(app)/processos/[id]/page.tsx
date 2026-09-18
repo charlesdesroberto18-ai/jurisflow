@@ -1,22 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowLeft, FileText, Pencil } from "lucide-react";
+import { ArrowLeft, Pencil } from "lucide-react";
 import { DeleteButton } from "@/components/forms/delete-button";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/states";
-import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { Tabs } from "@/components/ui/tabs";
 import { DeadlineList } from "@/components/schedule/deadline-list";
 import { HearingList } from "@/components/schedule/hearing-list";
 import { TaskList } from "@/components/schedule/task-list";
+import { DocumentList } from "@/components/documents/document-list";
+import { requireSession } from "@/lib/auth";
 import { listClientOptions } from "@/lib/data/clients";
+import { listContractOptions, listDocuments } from "@/lib/data/documents";
 import { getProcess, getProcessRelations } from "@/lib/data/processes";
 import { listDeadlines, listProcessHearings, listProcessOptions, listTasks } from "@/lib/data/schedule";
 import { processStatusLabel, processStatusTone, todayInBrazil } from "@/lib/domain";
-import { formatBytes, formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { deleteProcessAction } from "../actions";
 import { MovementsPanel } from "./movements-panel";
 
@@ -38,16 +39,12 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function ComingSoon({ module, phase }: { module: string; phase: number }) {
-  return <p className="px-5 pb-6 text-center text-sm text-ink-3">O cadastro chega com o módulo {module} (fase {phase}).</p>;
-}
-
 export default async function ProcessPage({ params, searchParams }: PageProps<"/processos/[id]">) {
   const { id } = await params;
   const { aba } = await searchParams;
   const tab: Tab = TABS.includes(aba as Tab) ? (aba as Tab) : "informacoes";
 
-  const [process, rel, deadlines, tasks, hearings, processOptions, clientOptions] = await Promise.all([
+  const [process, rel, deadlines, tasks, hearings, processOptions, clientOptions, documents, contractOptions, session] = await Promise.all([
     getProcess(id),
     getProcessRelations(id),
     listDeadlines({ situacao: "todos", processId: id }),
@@ -55,6 +52,9 @@ export default async function ProcessPage({ params, searchParams }: PageProps<"/
     listProcessHearings(id),
     listProcessOptions(),
     listClientOptions(),
+    listDocuments({ processId: id }),
+    listContractOptions(),
+    requireSession(),
   ]);
   const base = `/processos/${process.id}`;
   const today = todayInBrazil();
@@ -67,7 +67,7 @@ export default async function ProcessPage({ params, searchParams }: PageProps<"/
     { key: "prazos", label: "Prazos", count: openDeadlines.length },
     { key: "audiencias", label: "Audiências", count: hearings.length },
     { key: "tarefas", label: "Tarefas", count: tasks.filter((t) => t.status !== "concluida").length },
-    { key: "documentos", label: "Documentos", count: rel.documents.length },
+    { key: "documentos", label: "Documentos", count: documents.length },
   ].map((t) => ({ ...t, href: t.key === "informacoes" ? base : `${base}?aba=${t.key}` }));
 
   const nextHearing = hearings
@@ -203,33 +203,16 @@ export default async function ProcessPage({ params, searchParams }: PageProps<"/
 
         {tab === "documentos" && (
           <Card>
-            {rel.documents.length === 0 ? (
-              <>
-                <EmptyState icon={FileText} title="Nenhum documento neste processo" />
-                <ComingSoon module="Documentos" phase={6} />
-              </>
-            ) : (
-              <Table>
-                <THead>
-                  <tr>
-                    <TH>Arquivo</TH>
-                    <TH>Categoria</TH>
-                    <TH>Tamanho</TH>
-                    <TH>Enviado em</TH>
-                  </tr>
-                </THead>
-                <TBody>
-                  {rel.documents.map((d) => (
-                    <TR key={d.id}>
-                      <TD className="font-medium">{d.name}</TD>
-                      <TD className="text-ink-2">{d.category ?? "—"}</TD>
-                      <TD className="tabular text-ink-2">{formatBytes(d.size_bytes)}</TD>
-                      <TD className="tabular text-ink-2">{formatDate(d.created_at)}</TD>
-                    </TR>
-                  ))}
-                </TBody>
-              </Table>
-            )}
+            <DocumentList
+              documents={documents}
+              officeId={session.officeId}
+              clients={clientOptions}
+              processes={processOptions}
+              contracts={contractOptions}
+              defaults={{ processId: process.id, clientId: process.client?.id }}
+              hide={{ process: true }}
+              emptyTitle="Nenhum documento neste processo"
+            />
           </Card>
         )}
       </div>

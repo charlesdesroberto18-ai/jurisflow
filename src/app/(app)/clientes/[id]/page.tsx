@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowLeft, FileSignature, FileText, MessageCircle, MessagesSquare, Pencil, Plus, Scale, Wallet } from "lucide-react";
+import { ArrowLeft, FileSignature, MessageCircle, MessagesSquare, Pencil, Plus, Scale, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -9,7 +9,11 @@ import { EmptyState } from "@/components/ui/states";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { Tabs } from "@/components/ui/tabs";
 import { formatCep, formatDocument, formatPhone, whatsappLink } from "@/lib/br";
-import { getClient, getClientRelations } from "@/lib/data/clients";
+import { DocumentList } from "@/components/documents/document-list";
+import { requireSession } from "@/lib/auth";
+import { getClient, getClientRelations, listClientOptions } from "@/lib/data/clients";
+import { listContractOptions, listDocuments } from "@/lib/data/documents";
+import { listProcessOptions } from "@/lib/data/schedule";
 import {
   channelLabel,
   clientStatusLabel,
@@ -28,7 +32,7 @@ import {
   type TransactionKind,
   type TransactionStatus,
 } from "@/lib/domain";
-import { formatBytes, formatCurrency, formatDate, formatDateTime } from "@/lib/format";
+import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { DeleteButton } from "@/components/forms/delete-button";
 import { deleteClientAction } from "../actions";
 
@@ -59,7 +63,12 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
   const { aba } = await searchParams;
   const tab: Tab = TABS.includes(aba as Tab) ? (aba as Tab) : "dados";
 
-  const [client, rel] = await Promise.all([getClient(id), getClientRelations(id)]);
+  const [client, rel, session] = await Promise.all([getClient(id), getClientRelations(id), requireSession()]);
+  // Listas completas só quando a aba de documentos está aberta.
+  const [documents, clientOptions, processOptions, contractOptions] =
+    tab === "documentos"
+      ? await Promise.all([listDocuments({ clientId: id }), listClientOptions(), listProcessOptions(), listContractOptions()])
+      : [[], [], [], []];
   const base = `/clientes/${client.id}`;
   const today = todayInBrazil();
 
@@ -209,33 +218,16 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
 
         {tab === "documentos" && (
           <Card>
-            {rel.documents.length === 0 ? (
-              <>
-                <EmptyState icon={FileText} title="Nenhum documento deste cliente" />
-                <ComingSoon module="Documentos" phase={6} />
-              </>
-            ) : (
-              <Table>
-                <THead>
-                  <tr>
-                    <TH>Arquivo</TH>
-                    <TH>Categoria</TH>
-                    <TH>Tamanho</TH>
-                    <TH>Enviado em</TH>
-                  </tr>
-                </THead>
-                <TBody>
-                  {rel.documents.map((d) => (
-                    <TR key={d.id}>
-                      <TD className="font-medium">{d.name}</TD>
-                      <TD className="text-ink-2">{d.category ?? "—"}</TD>
-                      <TD className="tabular text-ink-2">{formatBytes(d.size_bytes)}</TD>
-                      <TD className="tabular text-ink-2">{formatDate(d.created_at)}</TD>
-                    </TR>
-                  ))}
-                </TBody>
-              </Table>
-            )}
+            <DocumentList
+              documents={documents}
+              officeId={session.officeId}
+              clients={clientOptions}
+              processes={processOptions}
+              contracts={contractOptions}
+              defaults={{ clientId: client.id }}
+              hide={{ client: true }}
+              emptyTitle="Nenhum documento deste cliente"
+            />
           </Card>
         )}
 

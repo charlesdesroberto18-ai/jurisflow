@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Search } from "lucide-react";
 import { Button } from "./button";
 import { Select } from "./field";
+import { cn } from "@/lib/cn";
 
 export type FilterSelect = {
   name: string;
@@ -30,7 +31,15 @@ type FilterBarProps = {
  */
 export function FilterBar({ query, searchPlaceholder, selects, clearHref, hasActiveFilters, hidden }: FilterBarProps) {
   return (
-    <form method="get" role="search" className="flex flex-col gap-3 border-b border-line px-5 py-4 md:flex-row md:items-center">
+    <form
+      method="get"
+      role="search"
+      className={cn(
+        "flex flex-col gap-3 border-b border-line px-5 py-4",
+        // Com muitos filtros, a linha única só cabe em telas largas.
+        selects.length > 2 ? "xl:flex-row xl:items-center" : "md:flex-row md:items-center",
+      )}
+    >
       {Object.entries(hidden ?? {}).map(([name, value]) => value && <input key={name} type="hidden" name={name} value={value} />)}
       <div className="relative min-w-0 flex-1">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
@@ -44,7 +53,7 @@ export function FilterBar({ query, searchPlaceholder, selects, clearHref, hasAct
           className="h-10 w-full rounded-control border border-line-strong bg-surface pr-3 pl-9 text-[15px] placeholder:text-ink-3 focus:border-brand focus:ring-2 focus:ring-brand/25 focus:outline-none"
         />
       </div>
-      <div className="flex flex-wrap gap-2 md:shrink-0 md:flex-nowrap">
+      <div className={cn("flex flex-wrap gap-2", selects.length > 2 ? "xl:shrink-0 xl:flex-nowrap" : "md:shrink-0 md:flex-nowrap")}>
         {selects.map((s) => (
           <Select
             key={s.name}
@@ -52,7 +61,7 @@ export function FilterBar({ query, searchPlaceholder, selects, clearHref, hasAct
             defaultValue={s.value ?? ""}
             aria-label={s.label}
             onChange={(e) => e.currentTarget.form?.requestSubmit()}
-            className="min-w-36 flex-1 md:w-44 md:flex-none"
+            className="min-w-44 flex-1 md:w-48 md:flex-none"
           >
             <option value="">{s.label}: todos</option>
             {s.options.map((o) => (
