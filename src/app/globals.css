@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/*
+  JurisFlow — tokens de design.
+  Base neutra levemente esverdeada (papel de arquivo), uma cor de marca
+  ("verde-toga") e cores semânticas reservadas a estados: prazo vencido,
+  prazo próximo, concluído.
+*/
+@theme {
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --color-canvas: #f4f5f2;
+  --color-surface: #ffffff;
+  --color-subtle: #f8f9f7;
+  --color-line: #e1e4df;
+  --color-line-strong: #cdd2cb;
+
+  --color-ink: #1a211e;
+  --color-ink-2: #4a534e;
+  --color-ink-3: #737c76;
+
+  --color-brand: #1f4d43;
+  --color-brand-strong: #163a32;
+  --color-brand-soft: #e6efeb;
+
+  --color-danger: #b42318;
+  --color-danger-soft: #fcebea;
+  --color-warning: #9a5b06;
+  --color-warning-soft: #fdf2df;
+  --color-success: #1d7048;
+  --color-success-soft: #e5f3eb;
+  --color-info: #2b5a86;
+  --color-info-soft: #e8f0f8;
+
+  --radius-control: 6px;
+  --radius-panel: 10px;
+}
+
+html {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 0;
+}
+
+/* Números em tabelas e indicadores alinham melhor com algarismos tabulares. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+dialog::backdrop {
+  background: rgb(26 33 30 / 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
