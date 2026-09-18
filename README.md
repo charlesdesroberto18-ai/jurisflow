@@ -13,10 +13,34 @@ Plataforma de gestão para advogados e pequenos escritórios: clientes, processo
 
 ```bash
 npm install
+cp .env.example .env.local   # preencha URL e chave publishable do Supabase
 npm run dev
 ```
 
 Abra http://localhost:3000.
+
+## Banco de dados (Supabase)
+
+As migrações ficam em `supabase/migrations/` e devem ser aplicadas em ordem (SQL Editor do Supabase ou `supabase db push`):
+
+1. `..._init.sql` — tabelas, índices, RLS, trigger de cadastro e bucket privado `documents`.
+2. `..._demo_seed.sql` — função `seed_demo_data()` (dados fictícios; botão em Configurações).
+
+### Segurança
+
+- Multi-escritório: todo registro tem `office_id`; RLS libera acesso apenas a membros do escritório.
+- Chaves estrangeiras compostas `(id, office_id)` impedem vincular registros de escritórios diferentes.
+- Visitantes anônimos não têm privilégio algum nas tabelas.
+- `supabase/tests/rls_isolation.sql` testa o isolamento dentro de uma transação desfeita ao final (não deixa dados).
+- O navegador só recebe a URL e a chave publishable. `service_role` nunca vai para o frontend.
+
+## Testes
+
+```bash
+npm test          # validação e proteção de redirecionamento
+npm run typecheck
+npm run lint
+```
 
 ## Estrutura
 
@@ -37,7 +61,7 @@ src/
 ## Roadmap
 
 1. ✅ Arquitetura, layout e navegação
-2. Supabase, autenticação e banco de dados (RLS)
+2. ✅ Supabase, autenticação e banco de dados (RLS)
 3. Clientes
 4. Processos
 5. Prazos, tarefas e agenda

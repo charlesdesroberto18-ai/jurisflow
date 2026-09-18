@@ -1,6 +1,10 @@
 import { AppShell } from "@/components/layout/app-shell";
+import { requireSession } from "@/lib/auth";
 
-export default function AppLayout({ children }: LayoutProps<"/">) {
-  // Fase 2: o usuário virá da sessão do Supabase e rotas sem sessão serão redirecionadas ao login.
-  return <AppShell user={null}>{children}</AppShell>;
+export default async function AppLayout({ children }: LayoutProps<"/">) {
+  // Segunda barreira além do proxy: sem sessão válida, redireciona ao login.
+  const session = await requireSession();
+  return (
+    <AppShell user={{ name: session.fullName, email: session.email, officeName: session.officeName }}>{children}</AppShell>
+  );
 }

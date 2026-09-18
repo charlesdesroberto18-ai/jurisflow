@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Bell, Menu, Search, Settings, X } from "lucide-react";
+import { Bell, LogOut, Menu, Search, Settings, X } from "lucide-react";
+import { logout } from "@/app/(auth)/actions";
 import { cn } from "@/lib/cn";
 import { Popover } from "@/components/ui/popover";
 import { EmptyState } from "@/components/ui/states";
 
-export type ShellUser = { name: string; email: string } | null;
+export type ShellUser = { name: string; email: string; officeName: string };
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/);
@@ -106,15 +107,16 @@ export function Topbar({ user, onOpenMenu }: { user: ShellUser; onOpenMenu: () =
                 aria-label="Menu do perfil"
                 {...aria}
               >
-                {user ? initials(user.name) : "?"}
+                {initials(user.name || user.email)}
               </button>
             )}
           >
             {(close) => (
               <div className="py-1">
                 <div className="border-b border-line px-4 py-3">
-                  <p className="truncate text-sm font-medium">{user?.name ?? "Sem sessão"}</p>
-                  <p className="truncate text-sm text-ink-3">{user?.email ?? "Autenticação chega na fase 2"}</p>
+                  <p className="truncate text-sm font-medium">{user.name}</p>
+                  <p className="truncate text-sm text-ink-3">{user.email}</p>
+                  {user.officeName && <p className="mt-1 truncate text-xs text-ink-3">{user.officeName}</p>}
                 </div>
                 <Link
                   href="/configuracoes"
@@ -124,6 +126,15 @@ export function Topbar({ user, onOpenMenu }: { user: ShellUser; onOpenMenu: () =
                   <Settings className="size-4" aria-hidden />
                   Configurações
                 </Link>
+                <form action={logout} className="border-t border-line">
+                  <button
+                    type="submit"
+                    className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-ink-2 hover:bg-ink/[0.04] hover:text-ink"
+                  >
+                    <LogOut className="size-4" aria-hidden />
+                    Sair
+                  </button>
+                </form>
               </div>
             )}
           </Popover>
