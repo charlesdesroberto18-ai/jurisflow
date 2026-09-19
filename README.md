@@ -70,5 +70,5 @@ src/
 6. ✅ Documentos
 7. ✅ Financeiro e contratos
 8. ✅ Comunicação
-9. Dashboard com dados reais
+9. ✅ Dashboard com dados reais
 10. Relatórios, refinamento visual e testes
