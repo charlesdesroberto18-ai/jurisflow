@@ -33,6 +33,9 @@
   --color-info: #2b5a86;
   --color-info-soft: #e8f0f8;
 
+  /* Cor de dados (gráficos de série única): validada para luminosidade, croma e contraste. */
+  --color-data: #138a66;
+
   --radius-control: 6px;
   --radius-panel: 10px;
 }
@@ -68,5 +71,31 @@ dialog::backdrop {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Impressão (relatórios e fichas): só o conteúdo, sem menu, barra do topo e botões. */
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+  aside,
+  header.sticky,
+  dialog,
+  [aria-live],
+  [data-nextjs-toast] {
+    display: none !important;
+  }
+  .lg\:pl-60 {
+    padding-left: 0 !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  section,
+  li {
+    break-inside: avoid;
   }
 }

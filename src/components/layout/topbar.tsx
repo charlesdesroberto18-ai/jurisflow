@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Bell, LogOut, Menu, Search, Settings, X } from "lucide-react";
 import { logout } from "@/app/(auth)/actions";
+import type { Alert } from "@/lib/data/alerts";
 import { cn } from "@/lib/cn";
 import { Popover } from "@/components/ui/popover";
 import { EmptyState } from "@/components/ui/states";
@@ -49,7 +50,8 @@ function SearchForm({ className, autoFocus, onDone }: { className?: string; auto
 const iconButton =
   "grid size-9 place-items-center rounded-control text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink";
 
-export function Topbar({ user, onOpenMenu }: { user: ShellUser; onOpenMenu: () => void }) {
+export function Topbar({ user, alerts, onOpenMenu }: { user: ShellUser; alerts: Alert[]; onOpenMenu: () => void }) {
+  const urgent = alerts.some((a) => a.urgent);
   const [mobileSearch, setMobileSearch] = useState(false);
 
   return (
@@ -80,19 +82,44 @@ export function Topbar({ user, onOpenMenu }: { user: ShellUser; onOpenMenu: () =
           <Popover
             className="w-80 max-w-[calc(100vw-2rem)]"
             trigger={({ toggle, ...aria }) => (
-              <button type="button" onClick={toggle} className={iconButton} aria-label="Notificações" {...aria}>
+              <button
+                type="button"
+                onClick={toggle}
+                className={cn(iconButton, "relative")}
+                aria-label={alerts.length ? `Notificações: ${alerts.length} alertas` : "Notificações"}
+                {...aria}
+              >
                 <Bell className="size-5" />
+                {alerts.length > 0 && (
+                  <span
+                    className={cn("absolute top-1.5 right-1.5 size-2 rounded-full ring-2 ring-surface", urgent ? "bg-danger" : "bg-warning")}
+                    aria-hidden
+                  />
+                )}
               </button>
             )}
           >
-            {() => (
+            {(close) => (
               <div>
                 <p className="border-b border-line px-4 py-3 text-sm font-semibold">Notificações</p>
-                <EmptyState
-                  className="py-8"
-                  title="Nada por aqui"
-                  description="Avisos de prazos, audiências e pagamentos aparecerão aqui."
-                />
+                {alerts.length === 0 ? (
+                  <EmptyState className="py-8" title="Nada pendente" description="Prazos, audiências e pagamentos que precisam de atenção aparecem aqui." />
+                ) : (
+                  <ul className="py-1">
+                    {alerts.map((a) => (
+                      <li key={a.key}>
+                        <Link
+                          href={a.href}
+                          onClick={close}
+                          className="flex items-center gap-3 px-4 py-2.5 text-sm text-ink hover:bg-ink/[0.04]"
+                        >
+                          <span className={cn("size-2 shrink-0 rounded-full", a.urgent ? "bg-danger" : "bg-warning")} aria-hidden />
+                          {a.text}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             )}
           </Popover>

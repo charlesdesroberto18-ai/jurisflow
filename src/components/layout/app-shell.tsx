@@ -5,13 +5,14 @@ import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Brand, SidebarNav } from "./sidebar-nav";
 import { NoticeFromQuery, ToastProvider } from "@/components/ui/toast";
+import type { Alert } from "@/lib/data/alerts";
 import { Topbar, type ShellUser } from "./topbar";
 
 /**
  * Estrutura da área logada: sidebar fixa a partir de 1024px;
  * abaixo disso a navegação vira uma gaveta aberta pelo botão de menu.
  */
-export function AppShell({ user, children }: { user: ShellUser; children: ReactNode }) {
+export function AppShell({ user, alerts, children }: { user: ShellUser; alerts: Alert[]; children: ReactNode }) {
   const pathname = usePathname();
   // A gaveta guarda a rota em que foi aberta; ao trocar de página ela fecha sozinha.
   const [openedAt, setOpenedAt] = useState<string | null>(null);
@@ -80,7 +81,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: ReactN
       </dialog>
 
       <Suspense fallback={<div className="h-14 border-b border-line bg-surface" />}>
-        <Topbar user={user} onOpenMenu={() => setDrawerOpen(true)} />
+        <Topbar user={user} alerts={alerts} onOpenMenu={() => setDrawerOpen(true)} />
       </Suspense>
 
       <main id="conteudo" className="mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">

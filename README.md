@@ -35,11 +35,13 @@ As migrações ficam em `supabase/migrations/` e devem ser aplicadas em ordem (S
 - Visitantes anônimos não têm privilégio algum nas tabelas.
 - `supabase/tests/rls_isolation.sql` testa o isolamento dentro de uma transação desfeita ao final (não deixa dados).
 - O navegador só recebe a URL e a chave publishable. `service_role` nunca vai para o frontend.
+- Cabeçalhos de segurança em todas as respostas (anti-clickjacking, nosniff, HSTS, Permissions-Policy).
+- Documentos em bucket privado; abrir/baixar só por link assinado de 60 s gerado no servidor.
 
 ## Testes
 
 ```bash
-npm test          # validação e proteção de redirecionamento
+npm test          # validações, datas, valores, CNJ/CPF/CNPJ, relatórios e redirecionamento seguro
 npm run typecheck
 npm run lint
 ```
@@ -71,4 +73,4 @@ src/
 7. ✅ Financeiro e contratos
 8. ✅ Comunicação
 9. ✅ Dashboard com dados reais
-10. Relatórios, refinamento visual e testes
+10. ✅ Relatórios, refinamento visual e testes
