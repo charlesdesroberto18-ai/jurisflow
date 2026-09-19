@@ -38,6 +38,14 @@ As migrações ficam em `supabase/migrations/` e devem ser aplicadas em ordem (S
 - Cabeçalhos de segurança em todas as respostas (anti-clickjacking, nosniff, HSTS, Permissions-Policy).
 - Documentos em bucket privado; abrir/baixar só por link assinado de 60 s gerado no servidor.
 
+## Publicação (Vercel)
+
+Produção: https://jurisflow-vert.vercel.app (deploy automático a cada push na `main`).
+
+1. Em **Settings → Environment Variables**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `NEXT_PUBLIC_SITE_URL` (endereço de produção). Variáveis `NEXT_PUBLIC_` entram no build: após alterar, refaça o deploy.
+2. No Supabase, **Authentication → URL Configuration**: adicionar `https://jurisflow-vert.vercel.app/**` em Redirect URLs.
+3. `SUPABASE_SERVICE_ROLE_KEY` não é usada pelo app e não deve ser cadastrada na Vercel.
+
 ## Testes
 
 ```bash
